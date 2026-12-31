@@ -106,7 +106,7 @@ function DiagnosticMarker() {
         style: MARKER_VIEW
     }, /*#__PURE__*/ React.createElement(ReactNative.Text, {
         style: MARKER_TEXT
-    }, "PRISM 0.5.2"));
+    }, "PRISM 0.5.4"));
 }
 function start() {
     patchRegistered = false;
@@ -183,7 +183,35 @@ var TREE_TEXT = {
 };
 function SettingsPanel() {
     var _useState = _sliced_to_array(React.useState(0), 2), refresh = _useState[1];
+    var _useState1 = _sliced_to_array(React.useState(false), 2), copied = _useState1[0], setCopied = _useState1[1];
     var hasTree = treeSnapshot.length > 0;
+    var copyDiagnostics = async ()=>{
+        var report = [
+            'Prism diagnostics · 0.5.4',
+            `Patch registered: ${patchRegistered ? 'Yes' : 'No'}`,
+            `Composer renders observed: ${renderCount}`,
+            'Composer component tree:',
+            ...treeSnapshot.length ? treeSnapshot : [
+                '<not captured>'
+            ]
+        ].join('\\n');
+        try {
+            var clipboard = unbound.metro.common.Clipboard;
+            var write = clipboard.setString || clipboard.copy || clipboard.setStringAsync;
+            if (typeof write !== 'function') {
+                throw new Error('Discord clipboard write method was not found.');
+            }
+            await Promise.resolve(write.call(clipboard, report));
+            setCopied(true);
+            unbound.toasts.show({
+                title: 'Diagnostics copied',
+                content: 'Paste the report into your ChatGPT chat.'
+            });
+        } catch (error) {
+            setCopied(false);
+            unbound.toasts.error('Could not copy diagnostics', undefined, error);
+        }
+    };
     return /*#__PURE__*/ React.createElement(ReactNative.ScrollView, {
         style: {
             flex: 1,
@@ -196,7 +224,7 @@ function SettingsPanel() {
         style: PANEL_TITLE
     }, "Prism diagnostics"), /*#__PURE__*/ React.createElement(ReactNative.Text, {
         style: PANEL_TEXT
-    }, "Version 0.5.3 \xb7 Discord composer inspection"), /*#__PURE__*/ React.createElement(ReactNative.Text, {
+    }, "Version 0.5.4 \xb7 Discord composer inspection"), /*#__PURE__*/ React.createElement(ReactNative.Text, {
         style: PANEL_TEXT
     }, "Patch registered: ", patchRegistered ? 'Yes' : 'No'), /*#__PURE__*/ React.createElement(ReactNative.Text, {
         style: PANEL_TEXT
@@ -219,9 +247,30 @@ function SettingsPanel() {
         }
     }, "Refresh diagnostics"))), /*#__PURE__*/ React.createElement(ReactNative.View, {
         style: PANEL_CARD
+    }, /*#__PURE__*/ React.createElement(ReactNative.View, {
+        style: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10
+        }
     }, /*#__PURE__*/ React.createElement(ReactNative.Text, {
         style: PANEL_TITLE
-    }, "Composer component tree"), hasTree ? /*#__PURE__*/ React.createElement(ReactNative.Text, {
+    }, "Composer component tree"), /*#__PURE__*/ React.createElement(ReactNative.Pressable, {
+        onPress: copyDiagnostics,
+        style: {
+            paddingHorizontal: 13,
+            paddingVertical: 9,
+            borderRadius: 999,
+            backgroundColor: '#D9C7FF'
+        }
+    }, /*#__PURE__*/ React.createElement(ReactNative.Text, {
+        style: {
+            color: '#211632',
+            fontSize: 12,
+            fontWeight: '800'
+        }
+    }, copied ? 'Copied!' : 'Copy'))), hasTree ? /*#__PURE__*/ React.createElement(ReactNative.Text, {
         selectable: true,
         style: TREE_TEXT
     }, treeSnapshot.join('\n')) : /*#__PURE__*/ React.createElement(ReactNative.Text, {
