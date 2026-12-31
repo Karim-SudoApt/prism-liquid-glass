@@ -39,7 +39,7 @@ config.plugins.splice(iifeIndex + 1, 0, {
   name: 'prism-iife-output-assertion',
   api: { unboundOutputOnly: true },
   renderChunk(code) {
-    if (!code.includes('PRISM 0.5.1')) {
+    if (!code.includes('PRISM 0.5.2')) {
       this.error('Unbound IIFE conversion discarded Prism implementation code.');
     }
     console.log('Prism implementation survived Unbound IIFE conversion.');
