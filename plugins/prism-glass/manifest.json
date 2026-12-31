@@ -1,0 +1,16 @@
+{
+  "id": "prism.liquid-glass-plugin",
+  "name": "Prism Liquid Glass",
+  "description": "Runtime enhancements for the Prism Liquid Glass Discord redesign.",
+  "authors": [
+    {
+      "name": "Karim-SudoApt"
+    }
+  ],
+  "version": "0.1.0",
+  "unbound": {
+    "min": "1.0.0"
+  },
+  "icon": "SparklesIcon",
+  "main": "index.tsx"
+}
