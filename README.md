@@ -4,12 +4,12 @@ Prism is an experimental Unbound add-on for Discord Android, initially targeting
 
 ## Status
 
-**0.2.0 — first visual plugin patch; device verification pending.**
+**0.2.2 — first visual plugin patch; device verification pending.**
 
 - Theme: documented Unbound palette with cool blue-violet accents and translucent color roles.
 - Plugin: first focused component patch targets Discord's `FloatingChatInputContainer` by source path and adds a restrained translucent surface, fine border and soft shadow.
 - Safety: if the component target is absent, the plugin leaves Discord untouched and reports the missing target. Disabling the plugin removes its patches.
-- Build: GitHub Actions uses the Unbound CLI and uploads the built output.
+- Build: GitHub Actions uses the Unbound workspace CLI and publishes the built output for direct installation.
 
 This is an early visual pass, not the completed iOS 26 Liquid Glass redesign. It does not yet add system-wide blur, refraction, floating navigation or animated transitions. Those require more verified Discord component targets and native capability checks on the exact Android build.
 
@@ -33,10 +33,11 @@ The source is maintained in GitHub and built by GitHub Actions. No desktop devel
 
 ## Build
 
+From the workspace root:
+
 ```sh
-cd plugins/prism-glass
 bun install
-bun run build
+bunx @unbound-app/cli build plugins/prism-glass
 ```
 
 ## Safety
