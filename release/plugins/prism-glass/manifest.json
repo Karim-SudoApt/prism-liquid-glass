@@ -1,13 +1,16 @@
 {
-	"id": "karim-sudoapt.prism-glass",
-	"name": "Prism Liquid Glass",
-	"description": "Adds a frosted glass treatment to Discord's floating chat composer.",
-	"authors": [
-		{
-			"name": "Karim-SudoApt"
-		}
-	],
-	"version": "0.2.2",
-	"main": "index.js",
-	"url": "https://raw.githubusercontent.com/Karim-SudoApt/prism-liquid-glass/main/release/plugins/prism-glass"
+  "id": "karim-sudoapt.prism-glass",
+  "name": "Prism Liquid Glass",
+  "description": "Adds a frosted glass treatment to Discord's floating chat composer.",
+  "authors": [
+    {
+      "name": "Karim-SudoApt"
+    }
+  ],
+  "version": "0.2.3",
+  "main": "index.js",
+  "url": "https://raw.githubusercontent.com/Karim-SudoApt/prism-liquid-glass/main/release/plugins/prism-glass",
+  "bytecode": {
+    "98": "142738f2848eb965ec1875122a9557a857f4dee35e98c2db04030c3ed711c137272cc4d53abdc4ba518aa30d20bd8bf2e06238d346aa9f08449d6bd945a5baa7"
+  }
 }
