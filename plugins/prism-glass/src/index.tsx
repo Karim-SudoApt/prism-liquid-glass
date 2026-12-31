@@ -1,4 +1,4 @@
-import { metro, patcher } from '@unbound-app/api';
+import { metro, patcher, toasts } from '@unbound-app/api';
 import { cloneElement, isValidElement, useState, type ReactElement, type ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View, type TextStyle, type ViewStyle } from 'react-native';
 
@@ -66,7 +66,7 @@ function inspectTree(node: ReactNode, depth = 0, output: string[] = []): string[
 function DiagnosticMarker() {
   return (
     <View pointerEvents="none" style={MARKER_VIEW}>
-      <Text style={MARKER_TEXT}>PRISM 0.5.2</Text>
+      <Text style={MARKER_TEXT}>PRISM 0.5.4</Text>
     </View>
   );
 }
@@ -180,13 +180,39 @@ const TREE_TEXT: TextStyle = {
 
 export function SettingsPanel() {
   const [, refresh] = useState(0);
+  const [copied, setCopied] = useState(false);
   const hasTree = treeSnapshot.length > 0;
+
+  const copyDiagnostics = async () => {
+    const report = [
+      'Prism diagnostics · 0.5.4',
+      `Patch registered: ${patchRegistered ? 'Yes' : 'No'}`,
+      `Composer renders observed: ${renderCount}`,
+      'Composer component tree:',
+      ...(treeSnapshot.length ? treeSnapshot : ['<not captured>']),
+    ].join('\\n');
+
+    try {
+      const clipboard = metro.common.Clipboard as Record<string, unknown>;
+      const write = (clipboard.setString || clipboard.copy || clipboard.setStringAsync) as
+        ((value: string) => unknown) | undefined;
+      if (typeof write !== 'function') {
+        throw new Error('Discord clipboard write method was not found.');
+      }
+      await Promise.resolve(write.call(clipboard, report));
+      setCopied(true);
+      toasts.show({ title: 'Diagnostics copied', content: 'Paste the report into your ChatGPT chat.' });
+    } catch (error) {
+      setCopied(false);
+      toasts.error('Could not copy diagnostics', undefined, error);
+    }
+  };
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: '#101116' }} contentContainerStyle={PANEL}>
       <View style={PANEL_CARD}>
         <Text style={PANEL_TITLE}>Prism diagnostics</Text>
-        <Text style={PANEL_TEXT}>Version 0.5.3 · Discord composer inspection</Text>
+        <Text style={PANEL_TEXT}>Version 0.5.4 · Discord composer inspection</Text>
         <Text style={PANEL_TEXT}>Patch registered: {patchRegistered ? 'Yes' : 'No'}</Text>
         <Text style={PANEL_TEXT}>Composer renders observed: {renderCount}</Text>
         <Text style={PANEL_TEXT}>
@@ -206,7 +232,22 @@ export function SettingsPanel() {
         </Pressable>
       </View>
       <View style={PANEL_CARD}>
-        <Text style={PANEL_TITLE}>Composer component tree</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <Text style={PANEL_TITLE}>Composer component tree</Text>
+          <Pressable
+            onPress={copyDiagnostics}
+            style={{
+              paddingHorizontal: 13,
+              paddingVertical: 9,
+              borderRadius: 999,
+              backgroundColor: '#D9C7FF',
+            }}
+          >
+            <Text style={{ color: '#211632', fontSize: 12, fontWeight: '800' }}>
+              {copied ? 'Copied!' : 'Copy'}
+            </Text>
+          </Pressable>
+        </View>
         {hasTree ? (
           <Text selectable style={TREE_TEXT}>{treeSnapshot.join('\n')}</Text>
         ) : (
