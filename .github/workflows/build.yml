@@ -6,11 +6,15 @@ on:
     paths:
       - 'plugins/**'
       - 'themes/**'
+      - 'unbound.config.json'
+      - 'package.json'
       - '.github/workflows/build.yml'
   pull_request:
     paths:
       - 'plugins/**'
       - 'themes/**'
+      - 'unbound.config.json'
+      - 'package.json'
       - '.github/workflows/build.yml'
   workflow_dispatch:
 
@@ -31,12 +35,10 @@ jobs:
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
-      - name: Install plugin dependencies
-        working-directory: plugins/prism-glass
+      - name: Install workspace dependencies
         run: bun install
       - name: Build plugin
-        working-directory: plugins/prism-glass
-        run: bun run build
+        run: bunx @unbound-app/cli build plugins/prism-glass
       - name: Upload plugin bundle
         uses: actions/upload-artifact@v4
         with:
