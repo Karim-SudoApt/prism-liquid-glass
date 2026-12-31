@@ -24,6 +24,7 @@ config.plugins.unshift({
       }
     }
     if (/\bexport\s*\{/.test(code)) return null;
+    console.log('Prism: lifecycle exports appended before IIFE conversion.');
     return { code: code + '\nexport { start, stop, selfTest };', map: null };
   },
 });
