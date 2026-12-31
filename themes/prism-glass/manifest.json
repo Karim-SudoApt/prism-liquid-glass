@@ -1,13 +1,13 @@
 {
   "id": "prism.liquid-glass",
   "name": "Prism Liquid Glass",
-  "description": "A deep, cool-toned translucent glass-inspired palette for Discord.",
+  "description": "A layered, translucent midnight palette with cool blue-violet glass accents for Discord.",
   "authors": [
     {
       "name": "Karim-SudoApt"
     }
   ],
-  "version": "0.2.1",
+  "version": "0.3.0",
   "main": "bundle.json",
   "url": "https://raw.githubusercontent.com/Karim-SudoApt/prism-liquid-glass/main/themes/prism-glass/bundle.json"
 }
