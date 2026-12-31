@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -39,3 +39,18 @@ jobs:
           name: prism-glass-plugin
           path: plugins/prism-glass/dist/
           if-no-files-found: error
+      - name: Publish installable plugin and theme files
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p release/plugins/prism-glass release/themes/prism-glass
+          cp -R plugins/prism-glass/dist/. release/plugins/prism-glass/
+          cp themes/prism-glass/manifest.json themes/prism-glass/bundle.json release/themes/prism-glass/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release/
+          if git diff --cached --quiet; then
+            echo "No release files changed."
+            exit 0
+          fi
+          git commit -m "Publish Prism installable build"
+          git push
