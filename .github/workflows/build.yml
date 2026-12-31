@@ -46,7 +46,7 @@ jobs:
             echo "Hermes bytecode file was not produced."
             exit 1
           fi
-          if ! strings "$BYTECODE" | grep -Fq "PRISM 0.5.1"; then
+          if ! strings "$BYTECODE" | grep -Fq "PRISM 0.5.2"; then
             echo "Hermes bytecode does not contain the diagnostic marker. Refusing to publish an empty or stale plugin."
             exit 1
           fi
