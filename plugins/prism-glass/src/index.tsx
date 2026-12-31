@@ -132,7 +132,7 @@ export function start(): void {
       renderCount += 1;
       if (renderCount === 1) {
         treeSnapshot = inspectTree(result);
-        logger.log('Prism composer tree:\\n' + treeSnapshot.join('\\n'));
+        logger.log('Prism composer tree:\n' + treeSnapshot.join('\n'));
       }
 
       const patched = patchGlassShell(result);
@@ -229,7 +229,7 @@ export function SettingsPanel() {
       `Glass shell styled: ${styledCount > 0 ? 'Yes' : 'No'}`,
       'Composer component tree:',
       ...(treeSnapshot.length ? treeSnapshot : ['<not captured>']),
-    ].join('\\n');
+    ].join('\n');
 
     try {
       const clipboard = metro.common.Clipboard as Record<string, unknown>;
@@ -271,7 +271,7 @@ export function SettingsPanel() {
           </Pressable>
         </View>
         {hasTree ? (
-          <Text selectable style={TREE_TEXT}>{treeSnapshot.join('\\n')}</Text>
+          <Text selectable style={TREE_TEXT}>{treeSnapshot.join('\n')}</Text>
         ) : (
           <Text style={PANEL_TEXT}>Waiting for Discord to render FloatingChatInputContainer.</Text>
         )}
