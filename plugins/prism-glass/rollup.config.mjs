@@ -19,6 +19,16 @@ if (iifeIndex < 0) {
   throw new Error('Unbound IIFE output transform was not found.');
 }
 
+// Unbound's minifier treats the generated IIFE export variable as unused and
+// removes the entire plugin body before the Hermes expression wrapper consumes it.
+// Hermes performs its own optimization, so preserve the complete IIFE here.
+const minifyIndex = config.plugins.findIndex((plugin) => plugin.name?.includes('minify'));
+if (minifyIndex < 0) {
+  throw new Error('Unbound minifier plugin was not found.');
+}
+console.log('Prism: removing output minifier to preserve the IIFE export value: ' + config.plugins[minifyIndex].name);
+config.plugins.splice(minifyIndex, 1);
+
 config.plugins.splice(iifeIndex + 1, 0, {
   name: 'prism-iife-output-assertion',
   api: { unboundOutputOnly: true },
@@ -44,7 +54,6 @@ config.plugins.splice(entrypointIndex + 1, 0, {
       if (chunk.type !== 'chunk') continue;
       console.log('PRISM FINAL HERMES SOURCE bytes=' + chunk.code.length);
       console.log('PRISM FINAL HERMES SOURCE marker=' + chunk.code.includes('PRISM 0.5.2'));
-      console.log('PRISM FINAL HERMES SOURCE preview=' + chunk.code.slice(0, 1800));
       if (!chunk.code.includes('PRISM 0.5.2')) {
         this.error('Prism implementation disappeared before Hermes bytecode compilation.');
       }
