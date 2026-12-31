@@ -1,6 +1,54 @@
 ({__plugin:null,__load(){if(this.__plugin)return this.__plugin;this.__plugin=(function () {
 'use strict';
-var MARKER_VIEW = {
+function _array_with_holes(arr) {
+    if (Array.isArray(arr)) return arr;
+}function _iterable_to_array_limit(arr, i) {
+    var _i = arr == null ? null : typeof Symbol !== "undefined" && arr[Symbol.iterator] || arr["@@iterator"];
+
+    if (_i == null) return;
+
+    var _arr = [];
+    var _n = true;
+    var _d = false;
+    var _s, _e;
+
+    try {
+        for (_i = _i.call(arr); !(_n = (_s = _i.next()).done); _n = true) {
+            _arr.push(_s.value);
+            if (i && _arr.length === i) break;
+        }
+    } catch (err) {
+        _d = true;
+        _e = err;
+    } finally {
+        try {
+            if (!_n && _i["return"] != null) _i["return"]();
+        } finally {
+            if (_d) throw _e;
+        }
+    }
+
+    return _arr;
+}function _non_iterable_rest() {
+    throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.");
+}function _array_like_to_array(arr, len) {
+    if (len == null || len > arr.length) len = arr.length;
+
+    for (var i = 0, arr2 = new Array(len); i < len; i++) arr2[i] = arr[i];
+
+    return arr2;
+}function _unsupported_iterable_to_array(o, minLen) {
+    if (!o) return;
+    if (typeof o === "string") return _array_like_to_array(o, minLen);
+
+    var n = Object.prototype.toString.call(o).slice(8, -1);
+
+    if (n === "Object" && o.constructor) n = o.constructor.name;
+    if (n === "Map" || n === "Set") return Array.from(o);
+    if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _array_like_to_array(o, minLen);
+}function _sliced_to_array(arr, i) {
+    return _array_with_holes(arr) || _iterable_to_array_limit(arr, i) || _unsupported_iterable_to_array(arr, i) || _non_iterable_rest();
+}var MARKER_VIEW = {
     position: 'absolute',
     top: 4,
     right: 8,
@@ -103,7 +151,91 @@ function stop() {
     treeSnapshot = [];
     logger.log('Prism: component-tree diagnostic stopped and its patches were removed.');
 }
+var PANEL = {
+    flex: 1,
+    padding: 16,
+    gap: 12,
+    backgroundColor: '#101116'
+};
+var PANEL_CARD = {
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    gap: 7
+};
+var PANEL_TITLE = {
+    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: '800'
+};
+var PANEL_TEXT = {
+    color: '#D8D9E0',
+    fontSize: 13,
+    lineHeight: 19
+};
+var TREE_TEXT = {
+    color: '#BFC4D2',
+    fontSize: 11,
+    lineHeight: 16,
+    fontFamily: 'monospace'
+};
+function SettingsPanel() {
+    var _useState = _sliced_to_array(React.useState(0), 2), refresh = _useState[1];
+    var hasTree = treeSnapshot.length > 0;
+    return /*#__PURE__*/ React.createElement(ReactNative.ScrollView, {
+        style: {
+            flex: 1,
+            backgroundColor: '#101116'
+        },
+        contentContainerStyle: PANEL
+    }, /*#__PURE__*/ React.createElement(ReactNative.View, {
+        style: PANEL_CARD
+    }, /*#__PURE__*/ React.createElement(ReactNative.Text, {
+        style: PANEL_TITLE
+    }, "Prism diagnostics"), /*#__PURE__*/ React.createElement(ReactNative.Text, {
+        style: PANEL_TEXT
+    }, "Version 0.5.3 \xb7 Discord composer inspection"), /*#__PURE__*/ React.createElement(ReactNative.Text, {
+        style: PANEL_TEXT
+    }, "Patch registered: ", patchRegistered ? 'Yes' : 'No'), /*#__PURE__*/ React.createElement(ReactNative.Text, {
+        style: PANEL_TEXT
+    }, "Composer renders observed: ", renderCount), /*#__PURE__*/ React.createElement(ReactNative.Text, {
+        style: PANEL_TEXT
+    }, hasTree ? 'Component tree captured successfully.' : 'No component tree captured yet. Open a channel with the message composer, then tap Refresh.'), /*#__PURE__*/ React.createElement(ReactNative.Pressable, {
+        onPress: ()=>refresh((value)=>value + 1),
+        style: {
+            alignSelf: 'flex-start',
+            paddingHorizontal: 14,
+            paddingVertical: 9,
+            borderRadius: 999,
+            backgroundColor: '#D9C7FF'
+        }
+    }, /*#__PURE__*/ React.createElement(ReactNative.Text, {
+        style: {
+            color: '#211632',
+            fontSize: 13,
+            fontWeight: '800'
+        }
+    }, "Refresh diagnostics"))), /*#__PURE__*/ React.createElement(ReactNative.View, {
+        style: PANEL_CARD
+    }, /*#__PURE__*/ React.createElement(ReactNative.Text, {
+        style: PANEL_TITLE
+    }, "Composer component tree"), hasTree ? /*#__PURE__*/ React.createElement(ReactNative.Text, {
+        selectable: true,
+        style: TREE_TEXT
+    }, treeSnapshot.join('\n')) : /*#__PURE__*/ React.createElement(ReactNative.Text, {
+        style: PANEL_TEXT
+    }, "Waiting for Discord to render FloatingChatInputContainer.")), /*#__PURE__*/ React.createElement(ReactNative.Text, {
+        style: {
+            color: '#858A98',
+            fontSize: 11,
+            lineHeight: 16
+        }
+    }, "This screen is diagnostic only. It does not change Discord's appearance. The tree helps Prism target the real composer controls safely."));
+}
 return {
+  SettingsPanel: SettingsPanel,
   selfTest: selfTest,
   start: start,
   stop: stop
