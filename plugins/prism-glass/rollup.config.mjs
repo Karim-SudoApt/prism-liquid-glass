@@ -33,7 +33,7 @@ config.plugins.splice(iifeIndex + 1, 0, {
   name: 'prism-iife-output-assertion',
   api: { unboundOutputOnly: true },
   renderChunk(code) {
-    if (!code.includes('PRISM 0.5.2')) {
+    if (!code.includes('Prism Liquid Glass')) {
       this.error('Unbound IIFE conversion discarded Prism implementation code.');
     }
     console.log('Prism implementation survived Unbound IIFE conversion; chunk bytes=' + code.length);
@@ -53,8 +53,8 @@ config.plugins.splice(entrypointIndex + 1, 0, {
     for (const chunk of Object.values(bundle)) {
       if (chunk.type !== 'chunk') continue;
       console.log('PRISM FINAL HERMES SOURCE bytes=' + chunk.code.length);
-      console.log('PRISM FINAL HERMES SOURCE marker=' + chunk.code.includes('PRISM 0.5.2'));
-      if (!chunk.code.includes('PRISM 0.5.2')) {
+      console.log('PRISM FINAL HERMES SOURCE marker=' + chunk.code.includes('Prism Liquid Glass'));
+      if (!chunk.code.includes('Prism Liquid Glass')) {
         this.error('Prism implementation disappeared before Hermes bytecode compilation.');
       }
     }
