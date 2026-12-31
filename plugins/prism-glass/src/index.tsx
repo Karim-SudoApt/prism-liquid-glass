@@ -3,21 +3,25 @@ import { cloneElement, isValidElement, type ReactElement } from 'react';
 import { type StyleProp, type ViewStyle } from 'react-native';
 
 /**
- * First visual pass: apply a restrained glass surface to Discord's floating
- * chat-input container. The target is resolved by source path, never a
- * volatile Metro module number. If Discord moved it, the plugin leaves the
- * composer untouched and reports the missing target.
+ * Second visual pass: give the floating composer a lighter, layered glass
+ * surface. This is translucent styling, not a true backdrop blur; React Native
+ * View styling cannot sample and blur Discord's pixels behind the component.
  */
 const GLASS_SURFACE: ViewStyle = {
-  backgroundColor: 'rgba(20, 27, 43, 0.78)',
+  backgroundColor: 'rgba(25, 34, 56,  0.56)',
   borderColor: 'rgba(190, 210, 255, 0.22)',
+  borderTopColor: 'rgba(242, 247, 255, 0.42)',
+  borderBottomColor: 'rgba(112, 145, 211,  0.20)',
   borderWidth: 1,
-  borderRadius: 24,
+  borderTopWidth: 1,
+  borderBottomWidth: 1,
+  borderRadius: 26,
+  overflow: 'hidden',
   shadowColor: '#9BBEFF',
-  shadowOpacity: 0.12,
-  shadowRadius: 18,
-  shadowOffset: { width: 0, height: 5 },
-  elevation: 8,
+  shadowOpacity: 0.18,
+  shadowRadius: 20,
+  shadowOffset: { width: 0, height: 7 },
+  elevation: 10,
 };
 
 let composerPatchReady = false;
@@ -53,7 +57,7 @@ export function selfTest(): { ok: boolean; detail: string } {
   return {
     ok: composerPatchReady,
     detail: composerPatchReady
-      ? 'Prism registered its glass surface patch for Discord’s floating chat composer.'
+      ? 'Prism registered its layered translucent composer surface.'
       : 'The chat composer target was not found; no visual changes were made.',
   };
 }
