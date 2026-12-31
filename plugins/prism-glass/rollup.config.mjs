@@ -14,8 +14,6 @@ const config = unbound(import.meta.url);
 config.input = entry;
 config.preserveEntrySignatures = 'strict';
 
-// Unbound's IIFE adapter expects named lifecycle exports. Add an explicit
-// entry export list when Rollup's rendered facade omits it.
 config.plugins.unshift({
   name: 'prism-lifecycle-exports',
   renderChunk(code) {
@@ -25,8 +23,8 @@ config.plugins.unshift({
         this.error('Prism entry is missing lifecycle function ' + name + '.');
       }
     }
-    if (/\bexport\s*\{/.test(code)) return null;
-    return { code: code + '\nexport { start, stop, selfTest };', map: null };
+    if (/\\bexport\\s*\\{/.test(code)) return null;
+    return { code: code + '\\nexport { start, stop, selfTest };', map: null };
   },
 });
 
@@ -42,8 +40,29 @@ config.plugins.splice(iifeIndex + 1, 0, {
     if (!code.includes('PRISM 0.5.2')) {
       this.error('Unbound IIFE conversion discarded Prism implementation code.');
     }
-    console.log('Prism implementation survived Unbound IIFE conversion.');
+    console.log('Prism implementation survived Unbound IIFE conversion; chunk bytes=' + code.length);
     return null;
+  },
+});
+
+const entrypointIndex = config.plugins.findIndex((plugin) => plugin.name === 'hermes-expression-entrypoint');
+if (entrypointIndex < 0) {
+  throw new Error('Unbound Hermes expression entrypoint transform was not found.');
+}
+
+config.plugins.splice(entrypointIndex + 1, 0, {
+  name: 'prism-hermes-source-assertion',
+  api: { unboundOutputOnly: true },
+  generateBundle(_options, bundle) {
+    for (const chunk of Object.values(bundle)) {
+      if (chunk.type !== 'chunk') continue;
+      console.log('PRISM FINAL HERMES SOURCE bytes=' + chunk.code.length);
+      console.log('PRISM FINAL HERMES SOURCE marker=' + chunk.code.includes('PRISM 0.5.2'));
+      console.log('PRISM FINAL HERMES SOURCE preview=' + chunk.code.slice(0, 1800));
+      if (!chunk.code.includes('PRISM 0.5.2')) {
+        this.error('Prism implementation disappeared before Hermes bytecode compilation.');
+      }
+    }
   },
 });
 
