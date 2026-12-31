@@ -11,15 +11,21 @@ if (!existsSync(entry)) {
 }
 
 const config = unbound(import.meta.url, { bytecode: false });
-// Be explicit: a missing or mis-resolved source entry must never produce an empty plugin.
 config.input = entry;
+// The IIFE conversion must receive the plugin's named lifecycle exports.
+// Without strict preservation it can wrap an empty function and silently
+// discard start/stop/selfTest from the final add-on.
+config.preserveEntrySignatures = 'strict';
+
 config.plugins.unshift({
   name: 'prism-source-entry-assertion',
   renderChunk(code) {
     if (!code.includes('PRISM 0.5.1')) {
       this.error('Prism source entry did not reach the pre-IIFE Rollup chunk.');
     }
-    console.log('PRISM PRE-IIFE CHUNK START:\n' + code.slice(0, 1500) + '\nPRISM PRE-IIFE CHUNK END:\n' + code.slice(-1200));
+    if (!/\\bexport\\s*\\{/.test(code)) {
+      this.error('Prism lifecycle exports were removed before IIFE conversion.');
+    }
     return null;
   },
 });
