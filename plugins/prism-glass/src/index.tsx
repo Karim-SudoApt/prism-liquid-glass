@@ -1,6 +1,6 @@
 import { metro, patcher } from '@unbound-app/api';
-import { cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
-import { Text, View, type TextStyle, type ViewStyle } from 'react-native';
+import { cloneElement, isValidElement, useState, type ReactElement, type ReactNode } from 'react';
+import { Pressable, ScrollView, Text, View, type TextStyle, type ViewStyle } from 'react-native';
 
 type ContainerProps = { children?: ReactNode };
 
@@ -140,4 +140,82 @@ export function stop(): void {
   renderCount = 0;
   treeSnapshot = [];
   logger.log('Prism: component-tree diagnostic stopped and its patches were removed.');
+}
+
+
+const PANEL: ViewStyle = {
+  flex: 1,
+  padding: 16,
+  gap: 12,
+  backgroundColor: '#101116',
+};
+
+const PANEL_CARD: ViewStyle = {
+  padding: 14,
+  borderRadius: 14,
+  borderWidth: 1,
+  borderColor: 'rgba(255,255,255,0.14)',
+  backgroundColor: 'rgba(255,255,255,0.06)',
+  gap: 7,
+};
+
+const PANEL_TITLE: TextStyle = {
+  color: '#FFFFFF',
+  fontSize: 17,
+  fontWeight: '800',
+};
+
+const PANEL_TEXT: TextStyle = {
+  color: '#D8D9E0',
+  fontSize: 13,
+  lineHeight: 19,
+};
+
+const TREE_TEXT: TextStyle = {
+  color: '#BFC4D2',
+  fontSize: 11,
+  lineHeight: 16,
+  fontFamily: 'monospace',
+};
+
+export function SettingsPanel() {
+  const [, refresh] = useState(0);
+  const hasTree = treeSnapshot.length > 0;
+
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: '#101116' }} contentContainerStyle={PANEL}>
+      <View style={PANEL_CARD}>
+        <Text style={PANEL_TITLE}>Prism diagnostics</Text>
+        <Text style={PANEL_TEXT}>Version 0.5.3 · Discord composer inspection</Text>
+        <Text style={PANEL_TEXT}>Patch registered: {patchRegistered ? 'Yes' : 'No'}</Text>
+        <Text style={PANEL_TEXT}>Composer renders observed: {renderCount}</Text>
+        <Text style={PANEL_TEXT}>
+          {hasTree ? 'Component tree captured successfully.' : 'No component tree captured yet. Open a channel with the message composer, then tap Refresh.'}
+        </Text>
+        <Pressable
+          onPress={() => refresh((value) => value + 1)}
+          style={{
+            alignSelf: 'flex-start',
+            paddingHorizontal: 14,
+            paddingVertical: 9,
+            borderRadius: 999,
+            backgroundColor: '#D9C7FF',
+          }}
+        >
+          <Text style={{ color: '#211632', fontSize: 13, fontWeight: '800' }}>Refresh diagnostics</Text>
+        </Pressable>
+      </View>
+      <View style={PANEL_CARD}>
+        <Text style={PANEL_TITLE}>Composer component tree</Text>
+        {hasTree ? (
+          <Text selectable style={TREE_TEXT}>{treeSnapshot.join('\n')}</Text>
+        ) : (
+          <Text style={PANEL_TEXT}>Waiting for Discord to render FloatingChatInputContainer.</Text>
+        )}
+      </View>
+      <Text style={{ color: '#858A98', fontSize: 11, lineHeight: 16 }}>
+        This screen is diagnostic only. It does not change Discord's appearance. The tree helps Prism target the real composer controls safely.
+      </Text>
+    </ScrollView>
+  );
 }
