@@ -1,13 +1,13 @@
 {
   "id": "karim-sudoapt.prism-glass",
   "name": "Prism Liquid Glass",
-  "description": "Composer component-tree diagnostic based on Unbound's documented React child-patching pattern.",
+  "description": "Liquid Glass Discord styling with an in-plugin composer diagnostics panel.",
   "authors": [
     {
       "name": "Karim-SudoApt"
     }
   ],
-  "version": "0.5.2",
+  "version": "0.5.3",
   "main": "index.tsx",
   "url": "https://raw.githubusercontent.com/Karim-SudoApt/prism-liquid-glass/main/release/plugins/prism-glass"
 }
