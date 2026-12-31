@@ -3,8 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "ubd build",
-    "check": "ubd check --types",
+    "build": "rollup -c",
     "test": "bun test"
   },
   "devDependencies": {
