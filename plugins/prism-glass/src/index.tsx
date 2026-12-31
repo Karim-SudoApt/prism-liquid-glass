@@ -5,30 +5,19 @@ import { Pressable, ScrollView, Text, View, type TextStyle, type ViewStyle } fro
 type ContainerProps = { children?: ReactNode };
 
 const GLASS_SHELL: ViewStyle = {
-  marginHorizontal: 10,
-  marginBottom: 8,
-  paddingHorizontal: 7,
-  paddingVertical: 5,
-  borderRadius: 27,
+  // Only paint the existing Discord row. Do not add margins or padding:
+  // those would inset the original controls and make a second-looking composer.
+  borderRadius: 24,
   borderWidth: 1,
-  borderColor: 'rgba(222, 232, 255, 0.22)',
-  backgroundColor: 'rgba(25, 32, 49, 0.82)',
+  borderColor: 'rgba(255, 255, 255, 0.12)',
+  backgroundColor: 'rgba(17, 18, 20, 0.96)',
   shadowColor: '#000000',
-  shadowOpacity: 0.22,
-  shadowRadius: 16,
-  shadowOffset: { width: 0, height: 7 },
-  elevation: 9,
+  shadowOpacity: 0.16,
+  shadowRadius: 8,
+  shadowOffset: { width: 0, height: 3 },
+  elevation: 3,
 };
 
-const GLASS_HIGHLIGHT: ViewStyle = {
-  position: 'absolute',
-  top: 0,
-  left: 18,
-  right: 18,
-  height: 1,
-  borderRadius: 1,
-  backgroundColor: 'rgba(255, 255, 255, 0.34)',
-};
 
 let patchRegistered = false;
 let renderCount = 0;
@@ -98,15 +87,18 @@ function patchGlassShell(node: ReactNode): { node: ReactNode; foundInput: boolea
   // The nearest View with a multi-control row around the native input is the
   // composer shell. Do not style every ancestor or replace Discord's layout.
   if (isView && childResult.foundInput && !childResult.styled && directChildCount >= 3) {
+    // Preserve the exact existing child tree and its layout. Only merge visual
+    // surface properties into this already-existing Discord View.
     const styled = cloneElement(element, {
       style: [element.props.style, GLASS_SHELL],
-    }, childResult.node, <View pointerEvents="none" style={GLASS_HIGHLIGHT} />);
+      children: childResult.node,
+    });
     return { node: styled, foundInput: true, styled: true };
   }
 
   const cloned = childResult.node === element.props.children
     ? element
-    : cloneElement(element, {}, childResult.node);
+    : cloneElement(element, { children: childResult.node });
   return { node: cloned, foundInput: childResult.foundInput, styled: childResult.styled };
 }
 
@@ -223,7 +215,7 @@ export function SettingsPanel() {
 
   const copyDiagnostics = async () => {
     const report = [
-      'Prism diagnostics · 0.6.0',
+      'Prism diagnostics · 0.6.1',
       `Patch registered: ${patchRegistered ? 'Yes' : 'No'}`,
       `Composer renders observed: ${renderCount}`,
       `Glass shell styled: ${styledCount > 0 ? 'Yes' : 'No'}`,
@@ -249,7 +241,7 @@ export function SettingsPanel() {
     <ScrollView style={{ flex: 1, backgroundColor: '#101116' }} contentContainerStyle={PANEL}>
       <View style={PANEL_CARD}>
         <Text style={PANEL_TITLE}>Prism Liquid Glass</Text>
-        <Text style={PANEL_TEXT}>Version 0.6.0 · First composer styling pass</Text>
+        <Text style={PANEL_TEXT}>Version 0.6.1 · Dark composer surface refinement</Text>
         <Text style={PANEL_TEXT}>Patch registered: {patchRegistered ? 'Yes' : 'No'}</Text>
         <Text style={PANEL_TEXT}>Composer renders observed: {renderCount}</Text>
         <Text style={PANEL_TEXT}>Glass shell styled: {styledCount > 0 ? 'Yes' : 'No'}</Text>
@@ -277,7 +269,7 @@ export function SettingsPanel() {
         )}
       </View>
       <Text style={{ color: '#858A98', fontSize: 11, lineHeight: 16 }}>
-        Prism styles only the verified composer shell and preserves Discord's existing child controls. This first pass uses translucent tint, edge lighting and elevation; it does not claim native backdrop blur.
+        Prism styles only the verified composer shell and preserves Discord's existing child controls. This pass uses a near-black surface and restrained edge definition. It does not claim native backdrop blur.
       </Text>
     </ScrollView>
   );
