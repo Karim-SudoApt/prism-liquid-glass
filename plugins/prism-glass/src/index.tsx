@@ -66,7 +66,7 @@ function inspectTree(node: ReactNode, depth = 0, output: string[] = []): string[
 function DiagnosticMarker() {
   return (
     <View pointerEvents="none" style={MARKER_VIEW}>
-      <Text style={MARKER_TEXT}>PRISM 0.5.1</Text>
+      <Text style={MARKER_TEXT}>PRISM 0.5.2</Text>
     </View>
   );
 }
@@ -130,7 +130,7 @@ export function selfTest(): {
       ? 'The composer module or patch could not be registered. Check the Prism logs.'
       : renderCount === 0
         ? 'The patch is registered but Discord has not rendered the composer yet.'
-        : `Discord rendered the composer ${renderCount} time(s). A PRISM 0.5.1 marker is appended as a child; inspect the treeSnapshot and device display.`,
+        : `Discord rendered the composer ${renderCount} time(s). A PRISM 0.5.2 marker is appended as a child; inspect the treeSnapshot and device display.`,
   };
 }
 
