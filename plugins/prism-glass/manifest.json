@@ -7,10 +7,6 @@
       "name": "Karim-SudoApt"
     }
   ],
-  "version": "0.1.0",
-  "unbound": {
-    "min": "1.0.0"
-  },
-  "icon": "SparklesIcon",
+  "version": "0.1.1",
   "main": "index.tsx"
 }
