@@ -7,7 +7,7 @@
       "name": "Karim-SudoApt"
     }
   ],
-  "version": "0.2.0",
+  "version": "0.2.1",
   "main": "index.tsx",
   "url": "https://raw.githubusercontent.com/Karim-SudoApt/prism-liquid-glass/main/release/plugins/prism-glass"
 }
