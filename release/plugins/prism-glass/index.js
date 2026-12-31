@@ -49,31 +49,20 @@ function _array_with_holes(arr) {
 }function _sliced_to_array(arr, i) {
     return _array_with_holes(arr) || _iterable_to_array_limit(arr, i) || _unsupported_iterable_to_array(arr, i) || _non_iterable_rest();
 }var GLASS_SHELL = {
-    marginHorizontal: 10,
-    marginBottom: 8,
-    paddingHorizontal: 7,
-    paddingVertical: 5,
-    borderRadius: 27,
+    // Only paint the existing Discord row. Do not add margins or padding:
+    // those would inset the original controls and make a second-looking composer.
+    borderRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(222, 232, 255, 0.22)',
-    backgroundColor: 'rgba(25, 32, 49, 0.82)',
+    borderColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: 'rgba(17, 18, 20, 0.96)',
     shadowColor: '#000000',
-    shadowOpacity: 0.22,
-    shadowRadius: 16,
+    shadowOpacity: 0.16,
+    shadowRadius: 8,
     shadowOffset: {
         width: 0,
-        height: 7
+        height: 3
     },
-    elevation: 9
-};
-var GLASS_HIGHLIGHT = {
-    position: 'absolute',
-    top: 0,
-    left: 18,
-    right: 18,
-    height: 1,
-    borderRadius: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.34)'
+    elevation: 3
 };
 var patchRegistered = false;
 var renderCount = 0;
@@ -149,22 +138,24 @@ function patchGlassShell(node) {
     // The nearest View with a multi-control row around the native input is the
     // composer shell. Do not style every ancestor or replace Discord's layout.
     if (isView && childResult.foundInput && !childResult.styled && directChildCount >= 3) {
+        // Preserve the exact existing child tree and its layout. Only merge visual
+        // surface properties into this already-existing Discord View.
         var styled1 = /*#__PURE__*/ React.cloneElement(element, {
             style: [
                 element.props.style,
                 GLASS_SHELL
-            ]
-        }, childResult.node, /*#__PURE__*/ React.createElement(ReactNative.View, {
-            pointerEvents: "none",
-            style: GLASS_HIGHLIGHT
-        }));
+            ],
+            children: childResult.node
+        });
         return {
             node: styled1,
             foundInput: true,
             styled: true
         };
     }
-    var cloned = childResult.node === element.props.children ? element : /*#__PURE__*/ React.cloneElement(element, {}, childResult.node);
+    var cloned = childResult.node === element.props.children ? element : /*#__PURE__*/ React.cloneElement(element, {
+        children: childResult.node
+    });
     return {
         node: cloned,
         foundInput: childResult.foundInput,
@@ -262,7 +253,7 @@ function SettingsPanel() {
     var hasTree = treeSnapshot.length > 0;
     var copyDiagnostics = async ()=>{
         var report = [
-            'Prism diagnostics · 0.6.0',
+            'Prism diagnostics · 0.6.1',
             `Patch registered: ${patchRegistered ? 'Yes' : 'No'}`,
             `Composer renders observed: ${renderCount}`,
             `Glass shell styled: ${styledCount > 0 ? 'Yes' : 'No'}`,
@@ -298,7 +289,7 @@ function SettingsPanel() {
         style: PANEL_TITLE
     }, "Prism Liquid Glass"), /*#__PURE__*/ React.createElement(ReactNative.Text, {
         style: PANEL_TEXT
-    }, "Version 0.6.0 \xb7 First composer styling pass"), /*#__PURE__*/ React.createElement(ReactNative.Text, {
+    }, "Version 0.6.1 \xb7 Dark composer surface refinement"), /*#__PURE__*/ React.createElement(ReactNative.Text, {
         style: PANEL_TEXT
     }, "Patch registered: ", patchRegistered ? 'Yes' : 'No'), /*#__PURE__*/ React.createElement(ReactNative.Text, {
         style: PANEL_TEXT
@@ -355,7 +346,7 @@ function SettingsPanel() {
             fontSize: 11,
             lineHeight: 16
         }
-    }, "Prism styles only the verified composer shell and preserves Discord's existing child controls. This first pass uses translucent tint, edge lighting and elevation; it does not claim native backdrop blur."));
+    }, "Prism styles only the verified composer shell and preserves Discord's existing child controls. This pass uses a near-black surface and restrained edge definition. It does not claim native backdrop blur."));
 }
 return {
   SettingsPanel: SettingsPanel,

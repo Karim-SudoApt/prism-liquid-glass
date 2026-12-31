@@ -1,16 +1,16 @@
 {
   "id": "karim-sudoapt.prism-glass",
   "name": "Prism Liquid Glass",
-  "description": "First Liquid Glass composer styling pass for Discord Android, with copyable diagnostics.",
+  "description": "Dark Liquid Glass composer refinement for Discord Android, with copyable diagnostics.",
   "authors": [
     {
       "name": "Karim-SudoApt"
     }
   ],
-  "version": "0.6.0",
+  "version": "0.6.1",
   "main": "index.js",
   "url": "https://raw.githubusercontent.com/Karim-SudoApt/prism-liquid-glass/main/release/plugins/prism-glass",
   "bytecode": {
-    "98": "44e17a9501faad30719cd1c73896dee22d825668464925871981f626791819bcd69c93cf087897010a8171d57726d6f8380ee0082373997910f511f53466d4ec"
+    "98": "4232c2114975da6167474600c2b0ad25732961f176746852a9a473d598ee9f811e89ddc216925e5e9fc5660cec9984b3d000d7f11a93a35062c9ea543b2c65c7"
   }
 }
