@@ -37,8 +37,20 @@ jobs:
           bun-version: latest
       - name: Install workspace dependencies
         run: bun install
-      - name: Build plugin
-        run: bunx @unbound-app/cli build plugins/prism-glass
+      - name: Build plugin with verbose module report
+        run: bunx @unbound-app/cli build plugins/prism-glass --verbose
+      - name: Verify compiled plugin contains Prism implementation
+        run: |
+          BYTECODE=$(find plugins/prism-glass/dist -maxdepth 1 -name 'index.*.hbc' -print -quit)
+          if [ -z "$BYTECODE" ]; then
+            echo "Hermes bytecode file was not produced."
+            exit 1
+          fi
+          if ! strings "$BYTECODE" | grep -Fq "PRISM 0.5"; then
+            echo "Compiled bytecode does not contain the diagnostic marker. Refusing to publish an empty or stale plugin."
+            exit 1
+          fi
+          echo "Verified Prism diagnostic code in $BYTECODE"
       - name: Add bytecode digests to the install manifest
         run: |
           node --input-type=module <<'NODE'
