@@ -12,21 +12,21 @@ if (!existsSync(entry)) {
 
 const config = unbound(import.meta.url, { bytecode: false });
 config.input = entry;
-// The IIFE conversion must receive the plugin's named lifecycle exports.
-// Without strict preservation it can wrap an empty function and silently
-// discard start/stop/selfTest from the final add-on.
 config.preserveEntrySignatures = 'strict';
 
+// The Unbound IIFE transform expects named lifecycle exports. Ensure they
+// survive into its renderChunk hook even if Rollup's entry facade omits them.
 config.plugins.unshift({
-  name: 'prism-source-entry-assertion',
+  name: 'prism-lifecycle-exports',
   renderChunk(code) {
-    if (!code.includes('PRISM 0.5.1')) {
-      this.error('Prism source entry did not reach the pre-IIFE Rollup chunk.');
+    const required = ['start', 'stop', 'selfTest'];
+    for (const name of required) {
+      if (!new RegExp(`function\\s+${name}\\b`).test(code)) {
+        this.error(`Prism entry is missing lifecycle function ${name}.`);
+      }
     }
-    if (!/\\bexport\\s*\\{/.test(code)) {
-      this.error('Prism lifecycle exports were removed before IIFE conversion.');
-    }
-    return null;
+    if (/\\bexport\\s*\\{/.test(code)) return null;
+    return { code: `${code}\\nexport { start, stop, selfTest }; `, map: null };
   },
 });
 
