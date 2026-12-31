@@ -1,13 +1,13 @@
 {
   "id": "karim-sudoapt.prism-glass",
   "name": "Prism Liquid Glass",
-  "description": "Liquid Glass Discord styling with an in-plugin composer diagnostics panel.",
+  "description": "Liquid Glass Discord styling with copyable in-plugin composer diagnostics.",
   "authors": [
     {
       "name": "Karim-SudoApt"
     }
   ],
-  "version": "0.5.3",
+  "version": "0.5.4",
   "main": "index.tsx",
   "url": "https://raw.githubusercontent.com/Karim-SudoApt/prism-liquid-glass/main/release/plugins/prism-glass"
 }
