@@ -10,10 +10,12 @@ if (!existsSync(entry)) {
   throw new Error('Prism build entry is missing: ' + entry);
 }
 
-const config = unbound(import.meta.url, { bytecode: false });
+const config = unbound(import.meta.url);
 config.input = entry;
 config.preserveEntrySignatures = 'strict';
 
+// Unbound's IIFE adapter expects named lifecycle exports. Add an explicit
+// entry export list when Rollup's rendered facade omits it.
 config.plugins.unshift({
   name: 'prism-lifecycle-exports',
   renderChunk(code) {
@@ -24,8 +26,24 @@ config.plugins.unshift({
       }
     }
     if (/\bexport\s*\{/.test(code)) return null;
-    console.log('Prism: lifecycle exports appended before IIFE conversion.');
     return { code: code + '\nexport { start, stop, selfTest };', map: null };
+  },
+});
+
+const iifeIndex = config.plugins.findIndex((plugin) => plugin.name === 'rollup-plugin-iife');
+if (iifeIndex < 0) {
+  throw new Error('Unbound IIFE output transform was not found.');
+}
+
+config.plugins.splice(iifeIndex + 1, 0, {
+  name: 'prism-iife-output-assertion',
+  api: { unboundOutputOnly: true },
+  renderChunk(code) {
+    if (!code.includes('PRISM 0.5.1')) {
+      this.error('Unbound IIFE conversion discarded Prism implementation code.');
+    }
+    console.log('Prism implementation survived Unbound IIFE conversion.');
+    return null;
   },
 });
 
