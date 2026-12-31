@@ -1,12 +1,13 @@
 {
   "id": "prism.liquid-glass-plugin",
   "name": "Prism Liquid Glass",
-  "description": "Runtime enhancements for the Prism Liquid Glass Discord redesign.",
+  "description": "Adds a frosted glass treatment to Discord's floating chat composer.",
   "authors": [
     {
       "name": "Karim-SudoApt"
     }
   ],
-  "version": "0.1.1",
-  "main": "index.tsx"
+  "version": "0.2.0",
+  "main": "index.tsx",
+  "url": "https://raw.githubusercontent.com/Karim-SudoApt/prism-liquid-glass/main/release/plugins/prism-glass"
 }
