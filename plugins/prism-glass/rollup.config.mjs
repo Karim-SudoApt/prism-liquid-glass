@@ -23,8 +23,8 @@ config.plugins.unshift({
         this.error('Prism entry is missing lifecycle function ' + name + '.');
       }
     }
-    if (/\\bexport\\s*\\{/.test(code)) return null;
-    return { code: code + '\\nexport { start, stop, selfTest };', map: null };
+    if (/\bexport\s*\{/.test(code) return null;
+    return { code: code + '\nexport { start, stop, selfTest };', map: null };
   },
 });
 
