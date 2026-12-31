@@ -9,27 +9,27 @@
   "semantic": {
     "BACKGROUND_PRIMARY": {
       "type": "color",
-      "value": "rgba(10, 13, 22, 0.94)"
+      "value": "rgba(10, 13, 22, 0.90)"
     },
     "BACKGROUND_SECONDARY": {
       "type": "color",
-      "value": "rgba(15, 19, 31, 0.90)"
+      "value": "rgba(15, 19, 31, 0.84)"
     },
     "BACKGROUND_TERTIARY": {
       "type": "color",
-      "value": "rgba(21, 27, 43, 0.88)"
+      "value": "rgba(21, 27, 43, 0.78)"
     },
     "BACKGROUND_MOBILE_PRIMARY": {
       "type": "color",
-      "value": "rgba(10, 13, 22, 0.94)"
+      "value": "rgba(10, 13, 22, 0.90)"
     },
     "BACKGROUND_MOBILE_SECONDARY": {
       "type": "color",
-      "value": "rgba(15, 19, 31, 0.90)"
+      "value": "rgba(15, 19, 31, 0.84)"
     },
     "BACKGROUND_FLOATING": {
       "type": "color",
-      "value": "rgba(25, 32, 51, 0.94)"
+      "value": "rgba(25, 32, 51, 0.82)"
     },
     "BACKGROUND_MODIFIER_HOVER": {
       "type": "color",
@@ -89,7 +89,7 @@
     },
     "INPUT_BACKGROUND": {
       "type": "color",
-      "value": "rgba(25, 32, 51, 0.88)"
+      "value": "rgba(25, 32, 51, 0.68)"
     },
     "CHANNELS_DEFAULT": {
       "type": "color",
@@ -97,11 +97,11 @@
     },
     "CHANNELTEXTAREA_BACKGROUND": {
       "type": "color",
-      "value": "rgba(24, 31, 49, 0.92)"
+      "value": "rgba(24, 31, 49, 0.70)"
     },
     "CHAT_BACKGROUND": {
       "type": "color",
-      "value": "rgba(10, 13, 22, 0.96)"
+      "value": "rgba(10, 13, 22, 0.92)"
     },
     "DIVIDER_STRONG": {
       "type": "color",
@@ -117,19 +117,19 @@
     },
     "CARD_PRIMARY_BG": {
       "type": "color",
-      "value": "rgba(27, 35, 56, 0.82)"
+      "value": "rgba(27, 35, 56, 0.72)"
     },
     "CARD_SECONDARY_BG": {
       "type": "color",
-      "value": "rgba(20, 27, 44, 0.82)"
+      "value": "rgba(20, 27, 44, 0.72)"
     },
     "MODAL_BACKGROUND": {
       "type": "color",
-      "value": "rgba(18, 24, 39, 0.97)"
+      "value": "rgba(18, 24, 39, 0.92)"
     },
     "POPOUT": {
       "type": "color",
-      "value": "rgba(21, 28, 46, 0.97)"
+      "value": "rgba(21, 28, 46, 0.90)"
     }
   },
   "background": {}
