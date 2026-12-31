@@ -39,6 +39,21 @@ jobs:
         run: bun install
       - name: Build plugin
         run: bunx @unbound-app/cli build plugins/prism-glass
+      - name: Add bytecode digests to the install manifest
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const dir = 'plugins/prism-glass/dist';
+          const manifestPath = dir + '/manifest.json';
+          const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+          const digests = JSON.parse(readFileSync(dir + '/bytecode-digests.json', 'utf8'));
+          const built = digests[manifest.main];
+          if (!built || !Object.keys(built.bytecode ?? {}).length) {
+            throw new Error('No Hermes bytecode was produced for the plugin entry.');
+          }
+          manifest.bytecode = built.bytecode;
+          writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+          NODE
       - name: Upload plugin bundle
         uses: actions/upload-artifact@v4
         with:
@@ -50,6 +65,7 @@ jobs:
         run: |
           mkdir -p release/plugins/prism-glass release/themes/prism-glass
           cp -R plugins/prism-glass/dist/. release/plugins/prism-glass/
+          rm -f release/plugins/prism-glass/bytecode-digests.json
           cp themes/prism-glass/manifest.json themes/prism-glass/bundle.json release/themes/prism-glass/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
