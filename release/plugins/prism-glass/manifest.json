@@ -7,10 +7,10 @@
       "name": "Karim-SudoApt"
     }
   ],
-  "version": "0.5.0",
+  "version": "0.5.2",
   "main": "index.js",
   "url": "https://raw.githubusercontent.com/Karim-SudoApt/prism-liquid-glass/main/release/plugins/prism-glass",
   "bytecode": {
-    "98": "142738f2848eb965ec1875122a9557a857f4dee35e98c2db04030c3ed711c137272cc4d53abdc4ba518aa30d20bd8bf2e06238d346aa9f08449d6bd945a5baa7"
+    "98": "62ddc7966fa0e9673fd457f6b3a3050853dd34fdf9659c54cbce9b4fa63b8a65cd3f56237a45e505de6fdf67bba3fa033b206b7873914c1494ef3c4d0b558a18"
   }
 }
