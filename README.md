@@ -4,26 +4,17 @@ Prism is an experimental Unbound add-on for Discord Android, targeting Discord S
 
 ## Status
 
-**0.6.0 — first composer glass styling pass; device verification required.**
+**0.6.1 — dark composer surface refinement; device verification required.**
 
-The plugin patches the verified `FloatingChatInputContainer` render tree and finds the nearest multi-control `View` surrounding Discord's `ChatInputNativeComponent`. It adds a restrained translucent surface, a fine upper edge highlight, rounded corners and elevation while preserving the existing child controls and styles.
-
-The diagnostic marker has been removed. The plugin settings panel remains available with copyable diagnostics, including whether the glass shell was matched.
+This revision fixes the inset/double-composer appearance reported in 0.6.0. The patch no longer adds a second highlight child, margins, or padding to Discord's existing composer row. It preserves the original React child tree and merges only visual surface styles into the matched existing View.
 
 ## Current visual implementation
 
-- Translucent midnight surface with a cool, pale edge highlight.
-- Rounded composer shell with restrained elevation and shadow.
+- Near-black charcoal surface, designed for dark Discord themes.
+- Rounded edge and restrained border/shadow.
+- No extra margins or padding, so Discord's original controls retain their layout.
 - Existing attachment, expression, input and send controls are preserved.
 - No unsupported claim of live backdrop blur: this pass uses native React Native surface styling only.
-- The target is guarded; if Discord changes its component tree, Prism logs that it could not safely match the shell rather than styling an arbitrary ancestor.
-
-## Engineering notes
-
-- Discord Android is React Native, not a DOM/CSS application.
-- The patch modifies the smallest verified multi-control container around the native input.
-- Themes change semantic color tokens but do not restructure Discord's native component tree.
-- True backdrop blur requires a verified native rendering path and is not included in this first pass.
 
 ## Compatibility target
 
@@ -40,6 +31,5 @@ Source is maintained in GitHub and built by GitHub Actions. No desktop developme
 - [Finding Discord modules](https://unbound.rip/docs/developer/plugins/metro)
 - [React component patching](https://unbound.rip/docs/developer/plugins/react-patching)
 - [Patching functions](https://unbound.rip/docs/developer/plugins/patching)
-- [Theme colors](https://unbound.rip/docs/developer/themes/types)
 - [Android loader](https://unbound.rip/docs/developer/loader/android)
 - [Official Unbound repository](https://github.com/marioparaschiv/unbound)
