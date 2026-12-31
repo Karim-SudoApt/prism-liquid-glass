@@ -4,20 +4,20 @@ Prism is an experimental Unbound add-on for Discord Android, initially targeting
 
 ## Status
 
-**0.2.2 — first visual plugin patch; device verification pending.**
+**0.3.0 — second visual pass; device verification pending.**
 
-- Theme: documented Unbound palette with cool blue-violet accents and translucent color roles.
-- Plugin: first focused component patch targets Discord's `FloatingChatInputContainer` by source path and adds a restrained translucent surface, fine border and soft shadow.
-- Safety: if the component target is absent, the plugin leaves Discord untouched and reports the missing target. Disabling the plugin removes its patches.
+- Theme: a more translucent midnight palette with cool blue-violet accents, lighter floating surfaces, and softer card, input, and popout backgrounds.
+- Plugin: styles Discord's `FloatingChatInputContainer` with a lighter glass-tinted surface, a brighter upper edge, a softer lower edge, rounded clipping, and deeper elevation.
+- Safety: the plugin resolves its target by source path. If the component is absent, it leaves Discord untouched and reports the missing target. Disabling the plugin removes its patches.
 - Build: GitHub Actions uses the Unbound workspace CLI and publishes the built output for direct installation.
 
-This is an early visual pass, not the completed iOS 26 Liquid Glass redesign. It does not yet add system-wide blur, refraction, floating navigation or animated transitions. Those require more verified Discord component targets and native capability checks on the exact Android build.
+This is still an incremental visual pass, not the completed iOS 26 Liquid Glass redesign. The current plugin styling provides translucency and edge/elevation cues, **not true live backdrop blur or refraction**. Those effects need a verified native blur component or supported Android rendering API, and must be validated against the exact Discord/Unbound build before being added. Floating navigation, broader panel restyling, and animated transitions are not implemented yet.
 
 ## Design direction
 
 - OLED-friendly midnight foundations.
-- Cool blue-violet highlights.
-- Translucent surfaces with subtle edge lighting.
+- Cool blue-violet highlights with restrained white edge lighting.
+- Layered translucent surfaces rather than opaque blue panels.
 - Soft elevation and rounded geometry.
 - Readable text and conservative contrast.
 
