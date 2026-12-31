@@ -10,7 +10,7 @@ if (!existsSync(entry)) {
   throw new Error(`Prism build entry is missing: ${entry}`);
 }
 
-const config = unbound(import.meta.url);
+const config = unbound(import.meta.url, { bytecode: false });
 // Be explicit: a missing or mis-resolved source entry must never produce an empty plugin.
 config.input = entry;
 
