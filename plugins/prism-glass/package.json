@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "rollup -c",
+    "build": "cd ../.. && bunx --package @unbound-app/cli@3.6.3 ubd build plugins/prism-glass",
     "test": "bun test"
   },
   "devDependencies": {
