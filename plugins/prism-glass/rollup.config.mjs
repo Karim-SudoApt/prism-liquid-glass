@@ -13,5 +13,15 @@ if (!existsSync(entry)) {
 const config = unbound(import.meta.url, { bytecode: false });
 // Be explicit: a missing or mis-resolved source entry must never produce an empty plugin.
 config.input = entry;
+config.plugins.unshift({
+  name: 'prism-source-entry-assertion',
+  renderChunk(code) {
+    if (!code.includes('PRISM 0.5.1')) {
+      this.error('Prism source entry did not reach the pre-IIFE Rollup chunk.');
+    }
+    console.log('Prism source entry is present before Unbound output transforms.');
+    return null;
+  },
+});
 
 export default config;
