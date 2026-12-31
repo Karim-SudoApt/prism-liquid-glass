@@ -4,22 +4,26 @@ Prism is an experimental Unbound add-on for Discord Android, initially targeting
 
 ## Status
 
-**0.4.0 — diagnostic build; device verification required.**
+**0.5.0 — composer tree diagnostic; device verification required.**
 
-This release temporarily replaces the previous subtle composer styling with an unmistakable magenta test surface. It is intentionally not the final design.
+This build replaces the earlier root-style test with the documented Unbound pattern used by its own Character Counter plugin: preserve the rendered component and append a React Native child. It adds a small temporary `PRISM 0.5` marker to the composer and logs a bounded component-tree snapshot on its first render.
 
-The diagnostic distinguishes four separate states:
+The diagnostic separates:
+1. Whether Discord's composer module can be found.
+2. Whether the React patch registers.
+3. Whether Discord renders the target.
+4. What component types and props exist in the returned tree.
+5. Whether an appended React Native child is visible on the device.
 
-1. The Discord source-path lookup is available.
-2. The React patch registers.
-3. Discord actually renders the target component.
-4. The returned React element accepts the injected style.
+The marker is diagnostic only and will be removed before the visual redesign.
 
-The plugin's self-test reports success only after the target has rendered. A registered patch by itself is not counted as success. The plugin also removes only its own patch when stopped.
+## Engineering findings
 
-## Why this build exists
-
-The 0.3.0 screenshot feedback indicated no meaningful visible change. Rather than layering more styling onto an unverified target, 0.4.0 tests the component lookup and render path with a highly visible temporary surface. The result will tell us whether to keep this target, patch a child surface, or locate a different Discord component.
+- Discord Android is a React Native application, not a DOM/CSS application. Desktop CSS selectors are not the styling interface.
+- Unbound's React patch API returns the rendered tree; patches should preserve existing children and modify the smallest verified subtree.
+- The official Unbound Character Counter patches the same `FloatingChatInputContainer` module and appends a React child instead of assuming the root accepts a `style` prop.
+- Unbound's official Chat Bubbles plugin demonstrates that Android-native views can be inspected and modified through the native bridge. Its blur implementation captures and downsamples the chat background, blurs the bitmap with Android RenderScript, and paints it through a shader. This is a specific native implementation, not a universal backdrop-blur API.
+- Themes override semantic Discord color tokens; they do not rearrange the component tree or create floating navigation and glass surfaces by themselves.
 
 ## Design direction
 
@@ -28,7 +32,7 @@ The 0.3.0 screenshot feedback indicated no meaningful visible change. Rather tha
 - Layered translucent surfaces rather than opaque blue panels.
 - Soft elevation and rounded geometry.
 - Readable text and conservative contrast.
-- Genuine backdrop blur only where a verified native blur/rendering path supports it.
+- Genuine backdrop blur only where a verified native rendering path supports it.
 
 ## Compatibility target
 
@@ -36,27 +40,16 @@ The 0.3.0 screenshot feedback indicated no meaningful visible change. Rather tha
 - Unbound SDK `@unbound-app/api` 3.12.x
 - Android loader support is early; actual behavior must be checked on-device.
 
-## Android-only workflow
+## Android-only user workflow
 
-The source is maintained in GitHub and built by GitHub Actions. No desktop development environment is required for the user's install/test loop.
-
-## Build
-
-From the workspace root:
-
-```sh
-bun install
-bunx @unbound-app/cli build plugins/prism-glass
-```
-
-## Safety
-
-The diagnostic uses a source-path lookup rather than a volatile Metro module number. It changes only the targeted component's returned root style and removes only its own patch when disabled. It does not replace Discord screens or alter messages.
+Source is maintained in GitHub and built by GitHub Actions. The user does not need a desktop development environment for installation and testing.
 
 ## Documentation
 
 - [Unbound plugin anatomy](https://unbound.rip/docs/developer/getting-started/plugin-anatomy)
 - [Finding Discord modules](https://unbound.rip/docs/developer/plugins/metro)
 - [React component patching](https://unbound.rip/docs/developer/plugins/react-patching)
+- [Patching functions](https://unbound.rip/docs/developer/plugins/patching)
 - [Theme colors](https://unbound.rip/docs/developer/themes/types)
 - [Android loader](https://unbound.rip/docs/developer/loader/android)
+- [Official Unbound repository](https://github.com/marioparaschiv/unbound)
