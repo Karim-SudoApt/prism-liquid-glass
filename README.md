@@ -1,48 +1,38 @@
 # Prism — Liquid Glass for Discord
 
-Prism is an experimental Unbound add-on for Discord Android, initially targeting Discord Stable 359.24.
+Prism is an experimental Unbound add-on for Discord Android, targeting Discord Stable 359.24.
 
 ## Status
 
-**0.5.0 — composer tree diagnostic; device verification required.**
+**0.6.0 — first composer glass styling pass; device verification required.**
 
-This build replaces the earlier root-style test with the documented Unbound pattern used by its own Character Counter plugin: preserve the rendered component and append a React Native child. It adds a small temporary `PRISM 0.5` marker to the composer and logs a bounded component-tree snapshot on its first render.
+The plugin patches the verified `FloatingChatInputContainer` render tree and finds the nearest multi-control `View` surrounding Discord's `ChatInputNativeComponent`. It adds a restrained translucent surface, a fine upper edge highlight, rounded corners and elevation while preserving the existing child controls and styles.
 
-The diagnostic separates:
-1. Whether Discord's composer module can be found.
-2. Whether the React patch registers.
-3. Whether Discord renders the target.
-4. What component types and props exist in the returned tree.
-5. Whether an appended React Native child is visible on the device.
+The diagnostic marker has been removed. The plugin settings panel remains available with copyable diagnostics, including whether the glass shell was matched.
 
-The marker is diagnostic only and will be removed before the visual redesign.
+## Current visual implementation
 
-## Engineering findings
+- Translucent midnight surface with a cool, pale edge highlight.
+- Rounded composer shell with restrained elevation and shadow.
+- Existing attachment, expression, input and send controls are preserved.
+- No unsupported claim of live backdrop blur: this pass uses native React Native surface styling only.
+- The target is guarded; if Discord changes its component tree, Prism logs that it could not safely match the shell rather than styling an arbitrary ancestor.
 
-- Discord Android is a React Native application, not a DOM/CSS application. Desktop CSS selectors are not the styling interface.
-- Unbound's React patch API returns the rendered tree; patches should preserve existing children and modify the smallest verified subtree.
-- The official Unbound Character Counter patches the same `FloatingChatInputContainer` module and appends a React child instead of assuming the root accepts a `style` prop.
-- Unbound's official Chat Bubbles plugin demonstrates that Android-native views can be inspected and modified through the native bridge. Its blur implementation captures and downsamples the chat background, blurs the bitmap with Android RenderScript, and paints it through a shader. This is a specific native implementation, not a universal backdrop-blur API.
-- Themes override semantic Discord color tokens; they do not rearrange the component tree or create floating navigation and glass surfaces by themselves.
+## Engineering notes
 
-## Design direction
-
-- OLED-friendly midnight foundations.
-- Cool blue-violet highlights with restrained white edge lighting.
-- Layered translucent surfaces rather than opaque blue panels.
-- Soft elevation and rounded geometry.
-- Readable text and conservative contrast.
-- Genuine backdrop blur only where a verified native rendering path supports it.
+- Discord Android is React Native, not a DOM/CSS application.
+- The patch modifies the smallest verified multi-control container around the native input.
+- Themes change semantic color tokens but do not restructure Discord's native component tree.
+- True backdrop blur requires a verified native rendering path and is not included in this first pass.
 
 ## Compatibility target
 
 - Discord Android Stable 359.24
 - Unbound SDK `@unbound-app/api` 3.12.x
-- Android loader support is early; actual behavior must be checked on-device.
 
-## Android-only user workflow
+## Android-only workflow
 
-Source is maintained in GitHub and built by GitHub Actions. The user does not need a desktop development environment for installation and testing.
+Source is maintained in GitHub and built by GitHub Actions. No desktop development environment is required for installation or testing.
 
 ## Documentation
 
