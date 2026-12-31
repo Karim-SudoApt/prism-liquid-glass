@@ -1,0 +1,136 @@
+{
+  "type": "midnight",
+  "raw": {
+    "systemBlueColor": "#9BBEFF",
+    "systemIndigoColor": "#A9A7FF",
+    "systemPurpleColor": "#C3A4FF",
+    "systemTealColor": "#8DE4E8"
+  },
+  "semantic": {
+    "BACKGROUND_PRIMARY": {
+      "type": "color",
+      "value": "rgba(10, 13, 22, 0.94)"
+    },
+    "BACKGROUND_SECONDARY": {
+      "type": "color",
+      "value": "rgba(15, 19, 31, 0.90)"
+    },
+    "BACKGROUND_TERTIARY": {
+      "type": "color",
+      "value": "rgba(21, 27, 43, 0.88)"
+    },
+    "BACKGROUND_MOBILE_PRIMARY": {
+      "type": "color",
+      "value": "rgba(10, 13, 22, 0.94)"
+    },
+    "BACKGROUND_MOBILE_SECONDARY": {
+      "type": "color",
+      "value": "rgba(15, 19, 31, 0.90)"
+    },
+    "BACKGROUND_FLOATING": {
+      "type": "color",
+      "value": "rgba(25, 32, 51, 0.94)"
+    },
+    "BACKGROUND_MODIFIER_HOVER": {
+      "type": "color",
+      "value": "rgba(147, 174, 230, 0.10)"
+    },
+    "BACKGROUND_MODIFIER_ACTIVE": {
+      "type": "color",
+      "value": "rgba(147, 174, 230, 0.16)"
+    },
+    "BACKGROUND_MODIFIER_SELECTED": {
+      "type": "color",
+      "value": "rgba(147, 174, 230, 0.13)"
+    },
+    "TEXT_NORMAL": {
+      "type": "color",
+      "value": "#E9EEFA"
+    },
+    "TEXT_MUTED": {
+      "type": "color",
+      "value": "#9AA8C2"
+    },
+    "TEXT_LINK": {
+      "type": "color",
+      "value": "#A9C8FF"
+    },
+    "HEADER_PRIMARY": {
+      "type": "color",
+      "value": "#F4F6FF"
+    },
+    "HEADER_SECONDARY": {
+      "type": "color",
+      "value": "#B6C2D9"
+    },
+    "BRAND_500": {
+      "type": "color",
+      "value": "#8EAEFF"
+    },
+    "BRAND_560": {
+      "type": "color",
+      "value": "#789BFA"
+    },
+    "BRAND_600": {
+      "type": "color",
+      "value": "#6687E8"
+    },
+    "BUTTON_BACKGROUND": {
+      "type": "color",
+      "value": "#789BFA"
+    },
+    "BUTTON_BACKGROUND_HOVER": {
+      "type": "color",
+      "value": "#8EAEFF"
+    },
+    "BUTTON_BACKGROUND_ACTIVE": {
+      "type": "color",
+      "value": "#6687E8"
+    },
+    "INPUT_BACKGROUND": {
+      "type": "color",
+      "value": "rgba(25, 32, 51, 0.88)"
+    },
+    "CHANNELS_DEFAULT": {
+      "type": "color",
+      "value": "#A8B5CE"
+    },
+    "CHANNELTEXTAREA_BACKGROUND": {
+      "type": "color",
+      "value": "rgba(24, 31, 49, 0.92)"
+    },
+    "CHAT_BACKGROUND": {
+      "type": "color",
+      "value": "rgba(10, 13, 22, 0.96)"
+    },
+    "DIVIDER_STRONG": {
+      "type": "color",
+      "value": "rgba(173, 195, 238, 0.20)"
+    },
+    "BORDER_STRONG": {
+      "type": "color",
+      "value": "rgba(173, 195, 238, 0.24)"
+    },
+    "BORDER_SUBTLE": {
+      "type": "color",
+      "value": "rgba(173, 195, 238, 0.12)"
+    },
+    "CARD_PRIMARY_BG": {
+      "type": "color",
+      "value": "rgba(27, 35, 56, 0.82)"
+    },
+    "CARD_SECONDARY_BG": {
+      "type": "color",
+      "value": "rgba(20, 27, 44, 0.82)"
+    },
+    "MODAL_BACKGROUND": {
+      "type": "color",
+      "value": "rgba(18, 24, 39, 0.97)"
+    },
+    "POPOUT": {
+      "type": "color",
+      "value": "rgba(21, 28, 46, 0.97)"
+    }
+  },
+  "background": {}
+}
