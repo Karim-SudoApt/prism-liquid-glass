@@ -1,0 +1,17 @@
+{
+  "name": "prism-glass",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "rollup -c",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/react": "^19.2.7",
+    "@unbound-app/api": "^3.12.1",
+    "@unbound-app/cli": "^3.6.3",
+    "react-native": "^0.86.0",
+    "rollup": "^4.68.7"
+  }
+}
