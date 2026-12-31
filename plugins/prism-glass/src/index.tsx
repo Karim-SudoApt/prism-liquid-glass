@@ -4,31 +4,35 @@ import { Pressable, ScrollView, Text, View, type TextStyle, type ViewStyle } fro
 
 type ContainerProps = { children?: ReactNode };
 
-const MARKER_VIEW: ViewStyle = {
-  position: 'absolute',
-  top: 4,
-  right: 8,
-  zIndex: 9999,
-  elevation: 24,
-  minHeight: 22,
-  paddingHorizontal: 9,
-  borderRadius: 999,
+const GLASS_SHELL: ViewStyle = {
+  marginHorizontal: 10,
+  marginBottom: 8,
+  paddingHorizontal: 7,
+  paddingVertical: 5,
+  borderRadius: 27,
   borderWidth: 1,
-  borderColor: 'rgba(255,255,255,0.95)',
-  backgroundColor: '#FF35D7',
-  alignItems: 'center',
-  justifyContent: 'center',
+  borderColor: 'rgba(222, 232, 255, 0.22)',
+  backgroundColor: 'rgba(25, 32, 49, 0.82)',
+  shadowColor: '#000000',
+  shadowOpacity: 0.22,
+  shadowRadius: 16,
+  shadowOffset: { width: 0, height: 7 },
+  elevation: 9,
 };
 
-const MARKER_TEXT: TextStyle = {
-  color: '#160013',
-  fontSize: 10,
-  fontWeight: '900',
-  letterSpacing: 0.35,
+const GLASS_HIGHLIGHT: ViewStyle = {
+  position: 'absolute',
+  top: 0,
+  left: 18,
+  right: 18,
+  height: 1,
+  borderRadius: 1,
+  backgroundColor: 'rgba(255, 255, 255, 0.34)',
 };
 
 let patchRegistered = false;
 let renderCount = 0;
+let styledCount = 0;
 let treeSnapshot: string[] = [];
 
 function typeName(type: unknown): string {
@@ -46,12 +50,10 @@ function typeName(type: unknown): string {
 
 function inspectTree(node: ReactNode, depth = 0, output: string[] = []): string[] {
   if (output.length >= 48 || depth > 7 || node == null || typeof node === 'boolean') return output;
-
   if (Array.isArray(node)) {
     for (const child of node) inspectTree(child, depth, output);
     return output;
   }
-
   if (!isValidElement(node)) return output;
 
   const element = node as ReactElement<Record<string, unknown>>;
@@ -63,17 +65,55 @@ function inspectTree(node: ReactNode, depth = 0, output: string[] = []): string[
   return output;
 }
 
-function DiagnosticMarker() {
-  return (
-    <View pointerEvents="none" style={MARKER_VIEW}>
-      <Text style={MARKER_TEXT}>PRISM 0.5.4</Text>
-    </View>
-  );
+function patchGlassShell(node: ReactNode): { node: ReactNode; foundInput: boolean; styled: boolean } {
+  if (node == null || typeof node === 'boolean' || typeof node === 'string' || typeof node === 'number') {
+    return { node, foundInput: false, styled: false };
+  }
+
+  if (Array.isArray(node)) {
+    let foundInput = false;
+    let styled = false;
+    const children = node.map((child) => {
+      const result = patchGlassShell(child);
+      foundInput ||= result.foundInput;
+      styled ||= result.styled;
+      return result.node;
+    });
+    return { node: children, foundInput, styled };
+  }
+
+  if (!isValidElement(node)) return { node, foundInput: false, styled: false };
+
+  const element = node as ReactElement<Record<string, unknown>>;
+  if (typeName(element.type) === 'ChatInputNativeComponent') {
+    return { node: element, foundInput: true, styled: false };
+  }
+
+  const childResult = patchGlassShell(element.props.children as ReactNode);
+  const isView = typeName(element.type) === 'View';
+  const directChildCount = Array.isArray(element.props.children)
+    ? element.props.children.length
+    : element.props.children == null ? 0 : 1;
+
+  // The nearest View with a multi-control row around the native input is the
+  // composer shell. Do not style every ancestor or replace Discord's layout.
+  if (isView && childResult.foundInput && !childResult.styled && directChildCount >= 3) {
+    const styled = cloneElement(element, {
+      style: [element.props.style, GLASS_SHELL],
+    }, childResult.node, <View pointerEvents="none" style={GLASS_HIGHLIGHT} />);
+    return { node: styled, foundInput: true, styled: true };
+  }
+
+  const cloned = childResult.node === element.props.children
+    ? element
+    : cloneElement(element, {}, childResult.node);
+  return { node: cloned, foundInput: childResult.foundInput, styled: childResult.styled };
 }
 
 export function start(): void {
   patchRegistered = false;
   renderCount = 0;
+  styledCount = 0;
   treeSnapshot = [];
 
   const container = metro.findByFilePath(
@@ -81,7 +121,7 @@ export function start(): void {
   );
 
   if (!container) {
-    logger.warn('Prism: FloatingChatInputContainer was not found in Discord 359.24.');
+    logger.warn('Prism: FloatingChatInputContainer was not found in this Discord build.');
     return;
   }
 
@@ -90,47 +130,45 @@ export function start(): void {
       if (!isValidElement<ContainerProps>(result)) return;
 
       renderCount += 1;
-
       if (renderCount === 1) {
         treeSnapshot = inspectTree(result);
-        logger.log('Prism composer tree (first render):\n' + treeSnapshot.join('\n'));
+        logger.log('Prism composer tree:\\n' + treeSnapshot.join('\\n'));
       }
 
-      const element = result as ReactElement<ContainerProps>;
-      return cloneElement(
-        element,
-        {},
-        <>
-          {element.props.children}
-          <DiagnosticMarker />
-        </>,
-      );
+      const patched = patchGlassShell(result);
+      styledCount = patched.styled ? 1 : 0;
+      if (!patched.foundInput) {
+        logger.warn('Prism: native composer input was not found in the returned tree.');
+        return;
+      }
+      if (!patched.styled) {
+        logger.warn('Prism: composer input found, but no safe multi-control shell matched.');
+        return;
+      }
+      return patched.node;
     });
 
     patchRegistered = true;
-    logger.log('Prism: composer patch registered; waiting for its first render.');
+    logger.log('Prism: liquid-glass composer patch registered.');
   } catch (error) {
     logger.error('Prism: composer patch registration failed.', error);
   }
 }
 
-export function selfTest(): {
-  ok: boolean;
-  detail: string;
-  patchRegistered: boolean;
-  renderCount: number;
-  treeSnapshot: string[];
-} {
+export function selfTest() {
   return {
-    ok: patchRegistered && renderCount > 0,
+    ok: patchRegistered && renderCount > 0 && styledCount > 0,
     patchRegistered,
     renderCount,
+    styledCount,
     treeSnapshot,
     detail: !patchRegistered
-      ? 'The composer module or patch could not be registered. Check the Prism logs.'
+      ? 'The composer patch could not be registered.'
       : renderCount === 0
         ? 'The patch is registered but Discord has not rendered the composer yet.'
-        : `Discord rendered the composer ${renderCount} time(s). A PRISM 0.5.2 marker is appended as a child; inspect the treeSnapshot and device display.`,
+        : styledCount > 0
+          ? 'The composer shell has received Prism glass styling.'
+          : 'The composer rendered, but no safe shell was matched.',
   };
 }
 
@@ -138,10 +176,10 @@ export function stop(): void {
   patcher.unpatchAll();
   patchRegistered = false;
   renderCount = 0;
+  styledCount = 0;
   treeSnapshot = [];
-  logger.log('Prism: component-tree diagnostic stopped and its patches were removed.');
+  logger.log('Prism: liquid-glass composer patch stopped.');
 }
-
 
 const PANEL: ViewStyle = {
   flex: 1,
@@ -185,9 +223,10 @@ export function SettingsPanel() {
 
   const copyDiagnostics = async () => {
     const report = [
-      'Prism diagnostics · 0.5.4',
+      'Prism diagnostics · 0.6.0',
       `Patch registered: ${patchRegistered ? 'Yes' : 'No'}`,
       `Composer renders observed: ${renderCount}`,
+      `Glass shell styled: ${styledCount > 0 ? 'Yes' : 'No'}`,
       'Composer component tree:',
       ...(treeSnapshot.length ? treeSnapshot : ['<not captured>']),
     ].join('\\n');
@@ -196,9 +235,7 @@ export function SettingsPanel() {
       const clipboard = metro.common.Clipboard as Record<string, unknown>;
       const write = (clipboard.setString || clipboard.copy || clipboard.setStringAsync) as
         ((value: string) => unknown) | undefined;
-      if (typeof write !== 'function') {
-        throw new Error('Discord clipboard write method was not found.');
-      }
+      if (typeof write !== 'function') throw new Error('Discord clipboard write method was not found.');
       await Promise.resolve(write.call(clipboard, report));
       setCopied(true);
       toasts.show({ title: 'Diagnostics copied', content: 'Paste the report into your ChatGPT chat.' });
@@ -211,22 +248,14 @@ export function SettingsPanel() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: '#101116' }} contentContainerStyle={PANEL}>
       <View style={PANEL_CARD}>
-        <Text style={PANEL_TITLE}>Prism diagnostics</Text>
-        <Text style={PANEL_TEXT}>Version 0.5.4 · Discord composer inspection</Text>
+        <Text style={PANEL_TITLE}>Prism Liquid Glass</Text>
+        <Text style={PANEL_TEXT}>Version 0.6.0 · First composer styling pass</Text>
         <Text style={PANEL_TEXT}>Patch registered: {patchRegistered ? 'Yes' : 'No'}</Text>
         <Text style={PANEL_TEXT}>Composer renders observed: {renderCount}</Text>
-        <Text style={PANEL_TEXT}>
-          {hasTree ? 'Component tree captured successfully.' : 'No component tree captured yet. Open a channel with the message composer, then tap Refresh.'}
-        </Text>
+        <Text style={PANEL_TEXT}>Glass shell styled: {styledCount > 0 ? 'Yes' : 'No'}</Text>
         <Pressable
           onPress={() => refresh((value) => value + 1)}
-          style={{
-            alignSelf: 'flex-start',
-            paddingHorizontal: 14,
-            paddingVertical: 9,
-            borderRadius: 999,
-            backgroundColor: '#D9C7FF',
-          }}
+          style={{ alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: '#D9C7FF' }}
         >
           <Text style={{ color: '#211632', fontSize: 13, fontWeight: '800' }}>Refresh diagnostics</Text>
         </Pressable>
@@ -236,26 +265,19 @@ export function SettingsPanel() {
           <Text style={PANEL_TITLE}>Composer component tree</Text>
           <Pressable
             onPress={copyDiagnostics}
-            style={{
-              paddingHorizontal: 13,
-              paddingVertical: 9,
-              borderRadius: 999,
-              backgroundColor: '#D9C7FF',
-            }}
+            style={{ paddingHorizontal: 13, paddingVertical: 9, borderRadius: 999, backgroundColor: '#D9C7FF' }}
           >
-            <Text style={{ color: '#211632', fontSize: 12, fontWeight: '800' }}>
-              {copied ? 'Copied!' : 'Copy'}
-            </Text>
+            <Text style={{ color: '#211632', fontSize: 12, fontWeight: '800' }}>{copied ? 'Copied!' : 'Copy'}</Text>
           </Pressable>
         </View>
         {hasTree ? (
-          <Text selectable style={TREE_TEXT}>{treeSnapshot.join('\n')}</Text>
+          <Text selectable style={TREE_TEXT}>{treeSnapshot.join('\\n')}</Text>
         ) : (
           <Text style={PANEL_TEXT}>Waiting for Discord to render FloatingChatInputContainer.</Text>
         )}
       </View>
       <Text style={{ color: '#858A98', fontSize: 11, lineHeight: 16 }}>
-        This screen is diagnostic only. It does not change Discord's appearance. The tree helps Prism target the real composer controls safely.
+        Prism styles only the verified composer shell and preserves Discord's existing child controls. This first pass uses translucent tint, edge lighting and elevation; it does not claim native backdrop blur.
       </Text>
     </ScrollView>
   );
