@@ -19,7 +19,7 @@ config.plugins.unshift({
     if (!code.includes('PRISM 0.5.1')) {
       this.error('Prism source entry did not reach the pre-IIFE Rollup chunk.');
     }
-    console.log('PRISM PRE-IIFE CHUNK:\n' + code.slice(0, 2500));
+    console.log('PRISM PRE-IIFE CHUNK START:\n' + code.slice(0, 1500) + '\nPRISM PRE-IIFE CHUNK END:\n' + code.slice(-1200));
     return null;
   },
 });
