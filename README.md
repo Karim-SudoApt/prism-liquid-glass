@@ -1,41 +1,37 @@
 # Prism — Liquid Glass for Discord
 
-Prism is an experimental Unbound add-on project for Discord Android, initially targeting Discord Stable 359.24.
+Prism is an experimental Unbound add-on for Discord Android, initially targeting Discord Stable 359.24.
 
-## Project status
+## Status
 
-**0.1.1 — verified foundation, not a finished redesign.**
+**0.2.0 — first visual plugin patch; device verification pending.**
 
-- The theme uses Unbound's documented `bundle.json` structure: a base palette, semantic color roles, and raw system colors.
-- The theme manifest points to its hosted bundle so it can be installed from a manifest URL.
-- The plugin has a safe startup diagnostic and an Unbound self-test.
-- GitHub Actions builds the plugin bundle; the workflow artifact is intended for on-device installation/testing.
+- Theme: documented Unbound palette with cool blue-violet accents and translucent color roles.
+- Plugin: first focused component patch targets Discord's `FloatingChatInputContainer` by source path and adds a restrained translucent surface, fine border and soft shadow.
+- Safety: if the component target is absent, the plugin leaves Discord untouched and reports the missing target. Disabling the plugin removes its patches.
+- Build: GitHub Actions uses the Unbound CLI and uploads the built output.
 
-The current theme is a translucent *color treatment*. It does **not** create true background blur, refraction, or iOS-style glass by itself. Unbound themes only recolor Discord's named colors; actual behavior and component changes require a plugin.
+This is an early visual pass, not the completed iOS 26 Liquid Glass redesign. It does not yet add system-wide blur, refraction, floating navigation or animated transitions. Those require more verified Discord component targets and native capability checks on the exact Android build.
 
 ## Design direction
 
-- Deep OLED-friendly navy/black foundations.
+- OLED-friendly midnight foundations.
 - Cool blue-violet highlights.
-- Layered translucent surface tints and fine borders.
-- High-contrast text and restrained specular accents.
-- Rounded, floating surfaces where Discord's component structure permits.
+- Translucent surfaces with subtle edge lighting.
+- Soft elevation and rounded geometry.
+- Readable text and conservative contrast.
 
-## Compatibility
+## Compatibility target
 
-- Unbound SDK: `@unbound-app/api` 3.12.x
-- Initial target: Discord Android Stable 359.24
-- Android loader support and native capabilities must be verified on the target device.
+- Discord Android Stable 359.24
+- Unbound SDK `@unbound-app/api` 3.12.x
+- Android loader support is early; actual behavior must be checked on-device.
 
-## Android-only development workflow
+## Android-only workflow
 
-The repository is maintained through GitHub. GitHub Actions performs the repeatable build, so a desktop development environment is not required for the user's install/test loop.
-
-The Unbound desktop debugger workflow is not part of this project's required Android workflow. Device-side inspection is still needed before enabling Discord component patches.
+The source is maintained in GitHub and built by GitHub Actions. No desktop development environment is required for the user's install/test loop. The official Unbound debugger bridge is desktop-oriented, so component patches are added conservatively and validated through the device.
 
 ## Build
-
-The plugin lives in `plugins/prism-glass`; the theme lives in `themes/prism-glass`.
 
 ```sh
 cd plugins/prism-glass
@@ -43,14 +39,14 @@ bun install
 bun run build
 ```
 
-## Safety policy
+## Safety
 
-Prism does not patch guessed Discord exports. Each visual patch must be based on verified module/component information from the exact target Discord build, and must have a clean unpatch path.
+Prism uses source-path lookups rather than volatile Metro module numbers. Each patch checks its target and has an unpatch path. No broad global component replacement is enabled.
 
 ## Documentation
 
-- [Unbound developer overview](https://unbound.rip/docs/developer/overview)
-- [Plugin lifecycle](https://unbound.rip/docs/developer/getting-started/lifecycle)
+- [Unbound plugin anatomy](https://unbound.rip/docs/developer/getting-started/plugin-anatomy)
 - [Finding Discord modules](https://unbound.rip/docs/developer/plugins/metro)
 - [React component patching](https://unbound.rip/docs/developer/plugins/react-patching)
-- [Theme format](https://unbound.rip/docs/developer/themes/types)
+- [Theme colors](https://unbound.rip/docs/developer/themes/types)
+- [Android loader](https://unbound.rip/docs/developer/loader/android)
