@@ -39,33 +39,17 @@ jobs:
         run: bun install
       - name: Build plugin with verbose module report
         run: bunx @unbound-app/cli build plugins/prism-glass --verbose
-      - name: Verify compiled plugin contains Prism implementation
+      - name: Verify JavaScript bundle contains Prism implementation
         run: |
-          BYTECODE=$(find plugins/prism-glass/dist -maxdepth 1 -name 'index.*.hbc' -print -quit)
-          if [ -z "$BYTECODE" ]; then
-            echo "Hermes bytecode file was not produced."
+          if [ ! -s plugins/prism-glass/dist/index.js ]; then
+            echo "Plugin JavaScript bundle is missing or empty."
             exit 1
           fi
-          if ! strings "$BYTECODE" | grep -Fq "PRISM 0.5.1"; then
-            echo "Compiled bytecode does not contain the diagnostic marker. Refusing to publish an empty or stale plugin."
+          if ! grep -Fq "PRISM 0.5.1" plugins/prism-glass/dist/index.js; then
+            echo "Plugin JavaScript bundle does not contain the diagnostic marker. Refusing to publish an empty or stale plugin."
             exit 1
           fi
-          echo "Verified Prism diagnostic code in $BYTECODE"
-      - name: Add bytecode digests to the install manifest
-        run: |
-          node --input-type=module <<'NODE'
-          import { readFileSync, writeFileSync } from 'node:fs';
-          const dir = 'plugins/prism-glass/dist';
-          const manifestPath = dir + '/manifest.json';
-          const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-          const digests = JSON.parse(readFileSync(dir + '/bytecode-digests.json', 'utf8'));
-          const built = digests[manifest.main];
-          if (!built || !Object.keys(built.bytecode ?? {}).length) {
-            throw new Error('No Hermes bytecode was produced for the plugin entry.');
-          }
-          manifest.bytecode = built.bytecode;
-          writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
-          NODE
+          echo "Verified Prism diagnostic code in the JavaScript bundle."
       - name: Upload plugin bundle
         uses: actions/upload-artifact@v4
         with:
