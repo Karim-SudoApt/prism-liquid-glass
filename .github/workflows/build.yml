@@ -59,4 +59,13 @@ jobs:
             exit 0
           fi
           git commit -m "Publish Prism installable build"
-          git push
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Could not publish release after three attempts."
+          exit 1
