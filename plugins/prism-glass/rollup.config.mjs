@@ -14,20 +14,6 @@ const config = unbound(import.meta.url);
 config.input = entry;
 config.preserveEntrySignatures = 'strict';
 
-config.plugins.unshift({
-  name: 'prism-lifecycle-exports',
-  renderChunk(code) {
-    const required = ['start', 'stop', 'selfTest'];
-    for (const name of required) {
-      if (!new RegExp('function\\s+' + name + '\\b').test(code)) {
-        this.error('Prism entry is missing lifecycle function ' + name + '.');
-      }
-    }
-    if (/\\bexport\\s*\\{/.test(code)) return null;
-    return { code: code + '\\nexport { start, stop, selfTest };', map: null };
-  },
-});
-
 const iifeIndex = config.plugins.findIndex((plugin) => plugin.name === 'rollup-plugin-iife');
 if (iifeIndex < 0) {
   throw new Error('Unbound IIFE output transform was not found.');
