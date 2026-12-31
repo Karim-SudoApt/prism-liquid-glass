@@ -4,14 +4,22 @@ Prism is an experimental Unbound add-on for Discord Android, initially targeting
 
 ## Status
 
-**0.3.0 — second visual pass; device verification pending.**
+**0.4.0 — diagnostic build; device verification required.**
 
-- Theme: a more translucent midnight palette with cool blue-violet accents, lighter floating surfaces, and softer card, input, and popout backgrounds.
-- Plugin: styles Discord's `FloatingChatInputContainer` with a lighter glass-tinted surface, a brighter upper edge, a softer lower edge, rounded clipping, and deeper elevation.
-- Safety: the plugin resolves its target by source path. If the component is absent, it leaves Discord untouched and reports the missing target. Disabling the plugin removes its patches.
-- Build: GitHub Actions uses the Unbound workspace CLI and publishes the built output for direct installation.
+This release temporarily replaces the previous subtle composer styling with an unmistakable magenta test surface. It is intentionally not the final design.
 
-This is still an incremental visual pass, not the completed iOS 26 Liquid Glass redesign. The current plugin styling provides translucency and edge/elevation cues, **not true live backdrop blur or refraction**. Those effects need a verified native blur component or supported Android rendering API, and must be validated against the exact Discord/Unbound build before being added. Floating navigation, broader panel restyling, and animated transitions are not implemented yet.
+The diagnostic distinguishes four separate states:
+
+1. The Discord source-path lookup is available.
+2. The React patch registers.
+3. Discord actually renders the target component.
+4. The returned React element accepts the injected style.
+
+The plugin's self-test reports success only after the target has rendered. A registered patch by itself is not counted as success. The plugin also removes only its own patch when stopped.
+
+## Why this build exists
+
+The 0.3.0 screenshot feedback indicated no meaningful visible change. Rather than layering more styling onto an unverified target, 0.4.0 tests the component lookup and render path with a highly visible temporary surface. The result will tell us whether to keep this target, patch a child surface, or locate a different Discord component.
 
 ## Design direction
 
@@ -20,6 +28,7 @@ This is still an incremental visual pass, not the completed iOS 26 Liquid Glass 
 - Layered translucent surfaces rather than opaque blue panels.
 - Soft elevation and rounded geometry.
 - Readable text and conservative contrast.
+- Genuine backdrop blur only where a verified native blur/rendering path supports it.
 
 ## Compatibility target
 
@@ -29,7 +38,7 @@ This is still an incremental visual pass, not the completed iOS 26 Liquid Glass 
 
 ## Android-only workflow
 
-The source is maintained in GitHub and built by GitHub Actions. No desktop development environment is required for the user's install/test loop. The official Unbound debugger bridge is desktop-oriented, so component patches are added conservatively and validated through the device.
+The source is maintained in GitHub and built by GitHub Actions. No desktop development environment is required for the user's install/test loop.
 
 ## Build
 
@@ -42,7 +51,7 @@ bunx @unbound-app/cli build plugins/prism-glass
 
 ## Safety
 
-Prism uses source-path lookups rather than volatile Metro module numbers. Each patch checks its target and has an unpatch path. No broad global component replacement is enabled.
+The diagnostic uses a source-path lookup rather than a volatile Metro module number. It changes only the targeted component's returned root style and removes only its own patch when disabled. It does not replace Discord screens or alter messages.
 
 ## Documentation
 
